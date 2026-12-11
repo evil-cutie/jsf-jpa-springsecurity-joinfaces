@@ -89,6 +89,22 @@ public class RegistrationTest {
         assertThat(page).hasURL("http://localhost:8080/registration.xhtml");
     }
 
+    @Test
+    public void newUserCantRegisterWithExistingUsername() {
+        String id = UUID.randomUUID().toString().substring(0, 8);
+        String username = "test_" + id;
+        page.navigate("http://localhost:8080/registration.xhtml");
+        fillRegistrationForm("test_" + id + "@example.test", username, "12345", "12345");
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Sign up")).click();
+        assertThat(page).hasURL("http://localhost:8080/redirect.xhtml");
+        page.navigate("http://localhost:8080/registration.xhtml");
+        fillRegistrationForm("test_" + id + "2@example.test", username, "12345", "12345");
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Sign up")).click();
+        Locator usernameError = page.locator("#message").getByText("Username already exists");
+        assertThat(usernameError).isVisible();
+        assertThat(page).hasURL("http://localhost:8080/registration.xhtml");
+    }
+
     private void fillRegistrationForm(String email, String username, String password, String repeatPassword) {
         page.getByLabel("Email", new Page.GetByLabelOptions().setExact(true)).fill(email);
         page.getByLabel("Username", new Page.GetByLabelOptions().setExact(true)).fill(username);
