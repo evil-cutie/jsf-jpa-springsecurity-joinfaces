@@ -16,7 +16,7 @@ public class ListingTest {
     @BeforeEach
     public void setUp() {
         playwright = Playwright.create();
-        Browser browser = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(false));
+        Browser browser = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(true));
         page = browser.newPage();
     }
 
@@ -31,6 +31,8 @@ public class ListingTest {
         assertThat(page).hasURL("http://localhost:8080/redirect.xhtml");
         Locator newListing = findListing(title);
         assertThat(newListing.locator(".product-description")).hasText("A friendly guinea pig looking for a home.");
+        assertThat(newListing.locator(".product-grid-item-bottom").locator(".product-category")).hasText("Haifa");
+        assertThat(newListing.locator(".product-grid-item-top").locator(".product-category")).hasText("guinea pig");
     }
 
     @Test
