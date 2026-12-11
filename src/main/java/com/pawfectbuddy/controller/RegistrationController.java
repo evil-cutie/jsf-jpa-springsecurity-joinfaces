@@ -29,7 +29,7 @@ public class RegistrationController {
             userService.registerUser(registrationRequest);
             return new ResponseEntity<>("User is created successfully", HttpStatus.OK);
         } catch (EntityExistsException e) {
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.CONFLICT);
         }
     }
 

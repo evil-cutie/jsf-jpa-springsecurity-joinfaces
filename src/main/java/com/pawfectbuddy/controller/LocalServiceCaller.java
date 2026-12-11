@@ -3,6 +3,7 @@ package com.pawfectbuddy.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pawfectbuddy.controller.dto.RegistrationRequest;
 import jakarta.enterprise.context.RequestScoped;
+import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -43,10 +44,21 @@ public class LocalServiceCaller implements Serializable {
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
             if(response.statusCode() == 200) {
                 FacesContext.getCurrentInstance().getExternalContext().redirect("/redirect.xhtml");
+            } else if (response.statusCode() == 409) {
+                showRegistrationError("Username already exists");
+            } else {
+                showRegistrationError("Registration could not be completed.");
             }
         } catch (Exception e) {
             System.out.println("Error while sending http request to API endpoint: " + e.getMessage());
         }
+    }
+
+    private void showRegistrationError(String text) {
+        FacesContext context = FacesContext.getCurrentInstance();
+        FacesMessage message = new FacesMessage(FacesMessage.SEVERITY_ERROR, text, null);
+        context.addMessage(null, message);
+        context.validationFailed();
     }
 
 }
